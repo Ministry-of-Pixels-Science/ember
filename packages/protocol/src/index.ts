@@ -1414,6 +1414,8 @@ export interface Bootstrap {
    * Push is off.
    */
   vapidPublicKey: string | null;
+  /** Whether Sign in with SSO can end in the ircX apps themselves (`NATIVE_SIGN_IN_PARAM`), which an Ember without it leaves out. */
+  nativeSignIn: boolean;
   /** The browser and system that asked, which choose the steps the notification setup help gives. */
   platform: Platform;
   /** Optional host metadata for non-Cloudflare deployments; omitted on Cloudflare Workers. */
