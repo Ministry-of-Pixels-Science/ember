@@ -810,13 +810,24 @@ describe("Sign in with SSO from an ircX app", () => {
     await setUpWithSso();
     const { code } = endingOf(await signInNatively(katherine));
     expect((await trade(code!, "another-verifier-another-verifier-another-ver")).status).toBe(400);
-    expect((await trade(`${code!.slice(0, -2)}AA`, VERIFIER)).status).toBe(400);
+    const at = code!.lastIndexOf(".") + 1;
+    expect((await trade(`${code!.slice(0, at)}${code![at] === "A" ? "B" : "A"}${code!.slice(at + 1)}`, VERIFIER)).status).toBe(400);
     expect((await trade("v1.made.up", VERIFIER)).status).toBe(400);
     expect((await api(NATIVE_SESSION_PATH, { method: "POST", body: JSON.stringify({ code }) })).status).toBe(400);
     expect((await trade(code!, VERIFIER)).status).toBe(201);
     const later = Date.now() + 61 * 1000;
     vi.spyOn(Date, "now").mockImplementation(() => later);
     expect((await trade(code!, VERIFIER)).status).toBe(400);
+  });
+
+  it("gives no cookie for a session that's ended since the code was made", async () => {
+    await setUpWithSso();
+    const { code } = endingOf(await signInNatively(katherine));
+    const traded = await trade(code!, VERIFIER);
+    expect((await api("/api/session", { method: "DELETE", headers: { Cookie: cookieOf(traded) } })).status).toBe(204);
+    const again = await trade(code!, VERIFIER);
+    expect(again.status).toBe(400);
+    expect(again.headers.getSetCookie()).toEqual([]);
   });
 
   it("ends at the app's address without a code when it signs nobody in, saying why as the page would", async () => {

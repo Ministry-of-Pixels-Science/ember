@@ -1,5 +1,5 @@
 import { NATIVE_SIGN_IN_END, NATIVE_SIGN_IN_PARAM } from "@ember/protocol/sso";
-import { sessionCookie } from "./auth";
+import { credentialsFor, sessionCookie } from "./auth";
 import { jsonBodyOf } from "./bodies";
 import { toBase64url } from "./encoding";
 import type { Env } from "./env";
@@ -7,6 +7,7 @@ import { redirect } from "./external-sign-in";
 import { empty, formAnswer } from "./pages";
 import { seal, unseal } from "./sealed";
 import { isToken } from "./secrets";
+import { workspace } from "./workspace";
 
 // Signing in from the ircX apps, which run Sign in with SSO in the system's sign-in browser, where a
 // provider's passkeys work, and never see that browser's cookies. The app starts with the SHA-256 of a
@@ -71,5 +72,7 @@ export async function nativeSession(request: Request, env: Env): Promise<Respons
   if (!kept || Date.now() >= kept.expiresAt) return empty(400);
   const challenge = toBase64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
   if (!(await isToken(challenge, kept.challenge))) return empty(400);
+  // A session ended since, as the provider's back-channel logout ends one, would give a cookie that signs nobody in.
+  if (!(await workspace(env).authenticate(await credentialsFor(kept.token, request, env)))) return empty(400);
   return formAnswer({}, 201, sessionCookie(request, kept.token));
 }
