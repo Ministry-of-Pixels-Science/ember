@@ -1416,7 +1416,11 @@ describe("Top bar", () => {
     const layout = bar().parentElement!;
     expect([...layout.children].slice(0, 2)).toEqual([screen.getByRole("link", { name: /^Skip to/ }), bar()]);
     expect(layout).toHaveClass("flex", "h-dvh", "flex-col");
-    expect(bar().nextElementSibling).toHaveClass("grid", "min-h-0", "flex-1");
+    // The desktop app's title bar, in its place where it's left out.
+    const titleBar = bar().nextElementSibling!;
+    expect(titleBar).toHaveAttribute("aria-hidden", "true");
+    expect(titleBar).toHaveClass("hidden", "h-title-bar", "no-top-bar:block");
+    expect(titleBar.nextElementSibling).toHaveClass("grid", "min-h-0", "flex-1");
   });
 });
 
@@ -2406,6 +2410,7 @@ describe("Agent pages", () => {
     welcomes: true,
     avatarUrl: "/users/ember.abc/avatar?v=20261101120000",
     avatar: false,
+    avatarResized: false,
   };
   const recap: AgentSettings = {
     id: "a1",
@@ -2426,6 +2431,7 @@ describe("Agent pages", () => {
     levels: { thinking: "low", length: "medium" },
     thinkingLevels: [...THINKING_LEVELS],
     avatar: false,
+    avatarResized: false,
     changedBy: { id: ada.id, name: ada.name },
     changedAt: "2026-11-09T12:00:00.000Z",
   };

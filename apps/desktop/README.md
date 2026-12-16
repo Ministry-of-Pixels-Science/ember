@@ -6,8 +6,10 @@ unread, wherever the server is hosted. The
 app holds no Ember of its own: each server serves its pages as it does to a browser, so the app shows
 each server as up to date as the server is.
 
-**It isn't released yet.** Once NYLLON LLC sets them up, its Mac app is downloaded, signed and
-notarized, from Ember's downloads, and updates itself from there ([Publishing the Mac app](#publishing-the-mac-app)).
+**It's in beta.** Its Mac app is downloaded, signed and notarized, from Ember's downloads, and updates
+itself from there ([Publishing the Mac app](#publishing-the-mac-app)). Every version before its full
+release, 1.0.0, calls itself a beta, as "Ember 0.1.0 beta", in its About window and as it updates, while
+its number stays plain, so that the betas and the full release are offered by the same feed.
 Windows' and Linux's aren't signed yet, so there's no download of them, and the builds GitHub Actions
 makes of them are for trying a change. None is released on this repository's Releases page, which is
 Ember's ([Releasing](../../docs/development.md#releasing)).
@@ -24,6 +26,10 @@ removes the one in front, which forgets its address and your sign-in there.
   the app names the server, with **Sign into a different server**, which asks for another server's
   address, as **Add Server…** does. The app draws it itself, so it shows whatever version of Ember the
   server runs, in the server's colors.
+- On a Mac, the server's pages reach the top of its window, with the window's buttons in Ember's top
+  bar, as Slack's are, so the workspace's theme colors the whole window, its sign-in page included. A
+  page that doesn't draw the window's title bar itself, such as a sign-in the window passes through, or
+  any page of a server running Ember 0.8.0 beta 7 or older, gets one the app draws.
 - Each server keeps its sign-in, storage and permissions apart from every other server's, as a browser
   profile would.
 - Closing a server's window puts it out of sight, still running, so its notifications keep coming until
